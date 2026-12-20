@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://www.rishabh.rocks/sitemap.xml
+Sitemap: https://rishabharaj.is-a.dev/sitemap.xml
