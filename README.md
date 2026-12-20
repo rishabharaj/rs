@@ -14,7 +14,7 @@
 
 ![Portfolio Preview](./public/websitepreview.png)
 
-> **Live Demo:** [Deployed link](https://www.rishabh.rocks)
+> **Live Demo:** [Deployed link](https://rishabharaj.is-a.dev/)
 
 ## Overview
 
