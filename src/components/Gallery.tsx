@@ -1,192 +1,341 @@
-import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useMemo, useState } from 'react';
+import { Maximize2 } from 'lucide-react';
 import Reveal from '@/components/ui/Reveal';
-// Local gallery images
-import SIHphoto from '../../images/gallary/SIH_winners.jpg';
-import chennaiPhoto from '../../images/gallary/Chennai photo.jpg';
-import duaaPhoto from '../../images/gallary/DUAA_PHOTO.jpg';
-import iloveHackathon from '../../images/gallary/iloveindoreWinning_photo.png';
-import diabloClub from '../../images/gallary/diablo club indore.jpg';
-import youthFest from '../../images/gallary/Youthfest.jpg';
-import kriyeta from '../../images/gallary/kriyeta4.jpeg';
-import devcraftIIT from '../../images/gallary/Devcraft_winners.jpg';
-import ihubG from '../../images/gallary/ihub.png';
-import treasureInShell from '../../images/gallary/treasure in shell event (linux) coordinating volunteering.jpg';
+import MediaLightbox, {
+  type MediaLightboxItem,
+} from '@/components/MediaLightbox';
+
+// Optimized WebP gallery images (originals preserved in images/gallary/)
+import sihPhoto from '../../images/optimized/gallery/sih-winners.webp';
+import devcraftIIT from '../../images/optimized/gallery/devcraft-winners.webp';
+import chennaiPhoto from '../../images/optimized/gallery/chennai-iit-madras.webp';
+import iloveHackathon from '../../images/optimized/gallery/ilovehackathon-winners.webp';
+import ihubG from '../../images/optimized/gallery/ihub-gujarat.webp';
+import duaaPhoto from '../../images/optimized/gallery/duaa-youth-fest.webp';
+import youthFest from '../../images/optimized/gallery/yuvaan-youth-fest.webp';
+import treasureInShell from '../../images/optimized/gallery/treasure-in-shell.webp';
+import kriyeta from '../../images/optimized/gallery/kriyeta4.webp';
+import diabloClub from '../../images/optimized/gallery/diablo-club-indore.webp';
+
+type GalleryCategory = 'hackathons' | 'events';
+type FilterValue = 'all' | GalleryCategory;
+
+type GalleryItem = {
+  id: number;
+  src: string;
+  alt: string;
+  title: string;
+  event: string;
+  date: string;
+  description: string;
+  category: GalleryCategory;
+  featured?: boolean;
+  objectPosition?: string;
+};
+
+const galleryImages: GalleryItem[] = [
+  {
+    id: 5,
+    src: sihPhoto,
+    alt: 'Smart India Hackathon 2025 winners holding trophy',
+    title: 'SIH 2025 Winners',
+    event: 'Smart India Hackathon · Faridabad',
+    date: 'Dec 2025',
+    description: 'Grand Finale winner at MRIIS, Faridabad.',
+    category: 'hackathons',
+    featured: true,
+    objectPosition: 'object-center',
+  },
+  {
+    id: 6,
+    src: devcraftIIT,
+    alt: 'Devcraft Hackathon winners at IIT Indore',
+    title: 'IIT Indore Hackathon Winner',
+    event: 'Devcraft · IIT Indore',
+    date: 'Aug 2025',
+    description: 'First place winner at Devcraft hackathon, IIT Indore.',
+    category: 'hackathons',
+    featured: true,
+    objectPosition: 'object-center',
+  },
+  {
+    id: 101,
+    src: chennaiPhoto,
+    alt: 'Finalist at Appian AI Challenge, IIT Madras',
+    title: 'IIT Madras Hackathon Finalist',
+    event: 'Appian AI Challenge · Shaastra',
+    date: 'Jan 2025',
+    description: 'National finalist at IIT Madras, Chennai.',
+    category: 'hackathons',
+    objectPosition: 'object-[50%_20%]',
+  },
+  {
+    id: 102,
+    src: iloveHackathon,
+    alt: 'Winning ilovehackathon with Stock Saarthi project',
+    title: 'I Love Hackathon Winner',
+    event: 'Web3 & Blockchain · Stock Saarthi',
+    date: 'Dec 2024',
+    description: 'Winning the Web3 & Blockchain hackathon with Stock Saarthi.',
+    category: 'hackathons',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 108,
+    src: ihubG,
+    alt: 'IDE Bootcamp visit at iHub Gujarat',
+    title: 'iHub Gujarat',
+    event: 'IDE Bootcamp',
+    date: 'Apr 2026',
+    description: 'Attended the IDE Bootcamp immersion visit at iHub Gujarat.',
+    category: 'events',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 105,
+    src: treasureInShell,
+    alt: 'Coordinating and volunteering at GDG Treasure in the Shell event',
+    title: 'Treasure in the Shell',
+    event: 'GDG On Campus Event',
+    date: 'Aug 2025',
+    description: 'Coordinating and volunteering at a Linux terminal game event.',
+    category: 'events',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 106,
+    src: kriyeta,
+    alt: 'Kriyeta 4.0 48-hour hackathon at Acropolis, Indore',
+    title: 'Kriyeta 4.0 Hackathon',
+    event: 'Acropolis, Indore',
+    date: 'Apr 2025',
+    description: 'Built a multi-agent system during a 48-hour offline hackathon.',
+    category: 'hackathons',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 103,
+    src: duaaPhoto,
+    alt: 'Organizing the DAVV State-Level Youth Fest',
+    title: 'DAVV State-Level Youth Fest',
+    event: 'DUAA Organizing Team',
+    date: 'Feb 2025',
+    description: 'Helping organize the DUAA state-level youth festival.',
+    category: 'events',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 104,
+    src: youthFest,
+    alt: 'Volunteering at Yuvaan MP Youth Festival, DAVV',
+    title: 'Yuvaan at DAVV',
+    event: 'MP Youth Festival · Volunteer',
+    date: 'Feb 2025',
+    description: 'Event volunteering during the MP Youth Festival at DAVV.',
+    category: 'events',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 107,
+    src: diabloClub,
+    alt: 'Freshers get-together at Diablo Club, Indore',
+    title: 'Diablo Club Indore',
+    event: 'Freshers Get-Together',
+    date: 'Nov 2023',
+    description: 'Freshers community meetup in Indore.',
+    category: 'events',
+    objectPosition: 'object-[50%_20%]',
+  },
+];
 
 const Gallery = () => {
-  const [selectedImage, setSelectedImage] = useState<{
-    src: string;
-    alt: string;
-    title: string;
-    description: string;
-  } | null>(null);
+  const [filter, setFilter] = useState<FilterValue>('all');
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-  // Lock scroll without shifting layout; keep modal always centered
-  useEffect(() => {
-    if (selectedImage) {
-      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.overflow = 'hidden';
-      if (scrollbarWidth > 0) {
-        document.body.style.paddingRight = `${scrollbarWidth}px`;
-      }
-    } else {
-      document.body.style.overflow = '';
-      document.body.style.paddingRight = '';
-    }
-  }, [selectedImage]);
-
-  const galleryImages = [
-    // User-provided photos
+  const filters: { value: FilterValue; label: string; count: number }[] = [
+    { value: 'all', label: 'All', count: galleryImages.length },
     {
-      id: 5,
-      src: SIHphoto,
-      alt: "SIH 2025 Winners",
-      title: "SIH 2025 Winners",
-      description: "Smart India Hackathon 2025 — Winner DEC-2025 at MRIIS, Faridabad"
-    },
-
-    {
-      id: 6,
-      src: devcraftIIT,
-      alt: "Winner at IIT (Devcraft hackathon)",
-      title: "IIT Indore Hackathon Winner",
-      description: "Devcraft — Winner at IIT Indore AUG-2025"
+      value: 'hackathons',
+      label: 'Hackathons',
+      count: galleryImages.filter((item) => item.category === 'hackathons')
+        .length,
     },
     {
-      id: 101,
-      src: chennaiPhoto,
-      alt: "Finalist at IIT Madras Hackathon (APPIAN AI CHALLENGE)",
-      title: "IIT Madras Hackathon Finalist ",
-      description: "APPIAN AI Challenge — Finalist at IIT Madras (Chennai) JAN-2025"
+      value: 'events',
+      label: 'Campus & Events',
+      count: galleryImages.filter((item) => item.category === 'events').length,
     },
-    {
-      id: 102,
-      src: iloveHackathon,
-      alt: "Winning the I Love Hackathon with Stock Saarthi project",
-      title: "I Love Hackathon Winner",
-      description: "Winning the I Love Hackathon with Stock Saarthi project DEC-2024"
-    },
-    {
-      id: 103,
-      src: duaaPhoto,
-      alt: "Organizing the DAVV State-Level Youth Fest",
-      title: "DAVV State-Level Youth Fest",
-      description: "Organizing the DUAA State-Level Youth Fest FEB-2025"
-    },
-    {
-      id: 104,
-      src: youthFest,
-      title: "Yuvaan at DAVV",
-      alt: "Volunteer at MP Youth Festival ",
-      description: "Volunteer | MP Youth Festival FEB-2025"
-    },
-    {
-      id: 105,
-      src: treasureInShell,
-      alt: "Linux terminal game-themed event, coordinating & volunteering",
-      title: "GDG Event: Treasure in the Shell",
-      description: "Linux terminal game- themed event, coordinating & volunteering AUG-2025"
-    },
-    
-    {
-  // NOTE: previous duplicate id (105) changed to 106 to keep React keys unique
-  id: 106,
-      src: kriyeta,
-      alt: "Krityeta 4.0 certification img",
-      title: "Kriyeta 4.0 at Acropolise ,Indore",
-      description: "Built a Multiagent system during Kriyeta 4.0, a 48-hour offline hackathon at Acropolis, Indore.  APR-2025"
-    },
-    {
-      id: 107,
-      src: diabloClub,
-      alt: "Freshers get together at Diablo Club, Indore (Nov 2023)",
-      title: "Diablo Club Indore",
-      description: "Freshers get together —-  NOV-2023"
-    },
-
-    {
-      id: 108,
-      src: ihubG,
-      alt: "IDE Bootcamp ihub visit, Gujarat (Apr 2026)",
-      title: "iHub Gujarat",
-      description: "iHub Gujarat IDE Bootcamp —-  Apr-2026"
-    },
-   
   ];
 
+  const visibleItems = useMemo(() => {
+    if (filter === 'all') return galleryImages;
+    return galleryImages.filter((item) => item.category === filter);
+  }, [filter]);
+
+  const lightboxItems: MediaLightboxItem[] = useMemo(
+    () =>
+      visibleItems.map((item) => ({
+        src: item.src,
+        alt: item.alt,
+        title: item.title,
+        meta: `${item.event} · ${item.date}`,
+        description: item.description,
+      })),
+    [visibleItems]
+  );
+
+  const handleFilterChange = (next: FilterValue) => {
+    setSelectedIndex(null);
+    setFilter(next);
+  };
+
+  const renderCard = (
+    item: GalleryItem,
+    index: number,
+    aspectClass: string,
+    extraClass = ''
+  ) => (
+    <Reveal
+      key={`${filter}-${item.id}`}
+      direction="up"
+      y={16}
+      delay={Math.min(index * 35, 210)}
+      className={extraClass}
+    >
+      <button
+        type="button"
+        onClick={() => setSelectedIndex(index)}
+        className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a25] text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-coral/45 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+      >
+        <div className={`relative w-full overflow-hidden bg-[#0e131b] ${aspectClass}`}>
+          <img
+            src={item.src}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+            className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${item.objectPosition ?? 'object-center'}`}
+          />
+        </div>
+
+        {/* Always-visible caption bar (mobile & desktop) */}
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-3">
+          <div className="min-w-0">
+            <h3 className="truncate font-display text-sm font-semibold text-foreground transition-colors group-hover:text-white">
+              {item.title}
+            </h3>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground/80">
+              {item.event} · {item.date}
+            </p>
+          </div>
+          <Maximize2
+            aria-hidden="true"
+            className="h-3.5 w-3.5 shrink-0 text-coral/80 opacity-80 transition-all group-hover:scale-110 group-hover:text-coral group-hover:opacity-100"
+          />
+        </div>
+      </button>
+    </Reveal>
+  );
+
+  const featuredItems = visibleItems.slice(0, 2);
+  const restItems = visibleItems.slice(2);
+
   return (
-    <section id="gallery" className="py-20">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="section-headline mb-4">Event Gallery</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            A visual journey through hackathons, conferences, and tech events that have shaped my development journey.
+    <section
+      id="gallery"
+      className="border-t border-white/[0.06] bg-background py-20 sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="mb-10 text-center sm:mb-12">
+          <p className="mb-3 font-mono text-xs tracking-[0.08em] text-coral sm:text-[13px]">
+            // 04. EVENTS &amp; MOMENTS
           </p>
-        </div>
+          <h2 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl">
+            Event Gallery
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground/85">
+            Hackathons, national finales, workshops, and campus moments along
+            the journey.
+          </p>
 
-        <div className="columns-2 gap-3 sm:columns-3 lg:columns-4 xl:columns-5">
-          {galleryImages.map((image, index) => (
-            <Reveal key={image.id} direction="up" y={16}>
-              <div
-                className="group relative mb-3 cursor-pointer overflow-hidden rounded-xl bg-gray-800 break-inside-avoid"
-                onClick={() => setSelectedImage({
-                  src: image.src,
-                  alt: image.alt,
-                  title: image.title,
-                  description: image.description,
-                })}
-              >
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  className={`w-full object-cover transition-transform duration-300 group-hover:scale-105 ${index % 3 === 0 ? 'aspect-[4/5]' : index % 3 === 1 ? 'aspect-[1/1]' : 'aspect-[5/4]'}`}
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <div className="absolute bottom-0 left-0 right-0 p-3">
-                    <h3 className="text-sm font-semibold text-white leading-tight">{image.title}</h3>
-                  </div>
-                </div>
-
-                <div className="absolute top-3 right-3 h-2.5 w-2.5 rounded-full bg-coral opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        {/* Modal */}
-        {selectedImage && typeof document !== 'undefined' && createPortal(
+          {/* Segmented filter bar */}
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-5 sm:p-8 md:p-10 backdrop-blur-sm"
-            onClick={() => setSelectedImage(null)}
+            role="tablist"
+            aria-label="Filter gallery"
+            className="mt-7 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/[0.09] bg-[#141a25] p-1"
           >
-            <div
-              className="relative w-[820px] max-w-[86vw] rounded-xl overflow-hidden bg-zinc-900 shadow-2xl ring-1 ring-white/10 animate-in fade-in zoom-in duration-200"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="aspect-[4/3]">
-                <img
-                  src={selectedImage.src}
-                  alt={selectedImage.alt}
-                  className="w-full h-full object-cover object-center select-none"
-                  draggable={false}
-                />
-              </div>
-              <div className="border-t border-white/10 bg-zinc-950/80 px-5 py-4">
-                <h3 className="text-base font-semibold text-white">{selectedImage.title}</h3>
-                <p className="mt-1 text-sm text-zinc-300">{selectedImage.description}</p>
-              </div>
-              <button
-                onClick={() => setSelectedImage(null)}
-                className="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white text-xl leading-none backdrop-blur hover:bg-black/80 transition-colors"
-                aria-label="Close"
-              >
-                ×
-              </button>
+            {filters.map((option) => {
+              const active = filter === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleFilterChange(option.value)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 sm:text-[13px] ${
+                    active
+                      ? 'bg-coral text-white shadow-[0_6px_18px_-6px_hsl(var(--coral)/0.65)]'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <span>{option.label}</span>
+                  <span
+                    className={`font-mono text-[11px] ${
+                      active ? 'text-white/85' : 'text-muted-foreground/65'
+                    }`}
+                  >
+                    {option.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {filter === 'all' ? (
+          <div className="space-y-5">
+            {/* Flagship row: 2 wide hackathon victory cards */}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {featuredItems.map((item, idx) =>
+                renderCard(item, idx, 'aspect-[16/10]')
+              )}
             </div>
-          </div>,
-          document.body
+
+            {/* Balanced 4×2 grid for the remaining 8 moments */}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {restItems.map((item, idx) =>
+                renderCard(item, idx + 2, 'aspect-[4/3]')
+              )}
+            </div>
+          </div>
+        ) : (
+          /* Filtered 5-item views: 2 equal flagship cards + 3 equal cards below (zero blank space) */
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {featuredItems.map((item, idx) =>
+                renderCard(item, idx, 'aspect-[16/10]')
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {restItems.map((item, idx) =>
+                renderCard(
+                  item,
+                  idx + 2,
+                  idx === 2 ? 'aspect-[16/10] lg:aspect-[4/3]' : 'aspect-[4/3]',
+                  idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
+                )
+              )}
+            </div>
+          </div>
         )}
+
+        <MediaLightbox
+          items={lightboxItems}
+          index={selectedIndex}
+          onClose={() => setSelectedIndex(null)}
+          onIndexChange={setSelectedIndex}
+        />
       </div>
     </section>
   );

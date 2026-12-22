@@ -1,168 +1,157 @@
-import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
+import { Maximize2 } from 'lucide-react';
 import Reveal from '@/components/ui/Reveal';
-// Bundle certificate images so they work after deployment (instead of relying on public/)
-import certFrontend from '../../images/certificates/CourseraFrontend.png';
-import certAppian from '../../images/certificates/appianAIML.png';
-import certGenAI from '../../images/certificates/Coursera-GenAI.png';
-import certKali from '../../images/certificates/kali-linux.png';
-import certIlove from '../../images/certificates/IloveHackthon.jpg';
-import certSupervised from '../../images/certificates/Coursera 0TJJCYCMJH7S_page-0001.png';
+import MediaLightbox, {
+  type MediaLightboxItem,
+} from '@/components/MediaLightbox';
+
+// Optimized WebP certificates (originals preserved in images/certificates/)
+import certSupervised from '../../images/optimized/certificates/coursera-supervised-ml.webp';
+import certKali from '../../images/optimized/certificates/kali-linux.webp';
+import certGenAI from '../../images/optimized/certificates/coursera-genai.webp';
+import certFrontend from '../../images/optimized/certificates/coursera-frontend.webp';
+import certAppian from '../../images/optimized/certificates/appian-aiml.webp';
+import certIlove from '../../images/optimized/certificates/ilovehackathon.webp';
+
+type Certification = {
+  id: number;
+  title: string;
+  issuer: string;
+  date: string;
+  image: string;
+  description: string;
+  verifyUrl?: string;
+};
+
+const certifications: Certification[] = [
+  {
+    id: 6,
+    title: 'Supervised Machine Learning',
+    issuer: 'DeepLearning.AI (Coursera)',
+    date: 'Jun 2025',
+    image: certSupervised,
+    description: 'Regression & classification specialization with Stanford Online',
+  },
+  {
+    id: 4,
+    title: 'Kali Linux Tools',
+    issuer: 'Udemy',
+    date: 'May 2025',
+    image: certKali,
+    description: 'Cybersecurity and penetration testing fundamentals with Kali Linux',
+  },
+  {
+    id: 3,
+    title: 'Generative AI for Everyone',
+    issuer: 'DeepLearning.AI (Coursera)',
+    date: 'Feb 2025',
+    image: certGenAI,
+    description: 'Comprehensive course on generative AI workflows and applications',
+  },
+  {
+    id: 1,
+    title: 'Introduction to Front-End Development',
+    issuer: 'Meta (Coursera)',
+    date: 'Jan 2025',
+    image: certFrontend,
+    description: 'Meta Front-End Development Professional Certificate program',
+  },
+  {
+    id: 2,
+    title: 'Appian AI Application Challenge',
+    issuer: 'IIT Madras · Shaastra',
+    date: 'Jan 2025',
+    image: certAppian,
+    description: 'Finalist certification from the Shaastra 2025 hackathon',
+  },
+  {
+    id: 5,
+    title: 'ilovehackathon Web3 & Blockchain',
+    issuer: 'ilovehackathon',
+    date: 'Dec 2024',
+    image: certIlove,
+    description: 'Winner certification in the Web3 & Blockchain hackathon',
+  },
+];
+
+const lightboxItems: MediaLightboxItem[] = certifications.map((cert) => ({
+  src: cert.image,
+  alt: `${cert.title} certificate from ${cert.issuer}`,
+  title: cert.title,
+  meta: `${cert.issuer} · ${cert.date}`,
+  description: cert.description,
+  verifyUrl: cert.verifyUrl,
+}));
 
 const Certifications = () => {
-  const [selectedCert, setSelectedCert] = useState<{
-    image: string;
-    title: string;
-    issuer: string;
-    date: string;
-    description: string;
-  } | null>(null);
-
-  // Lock scroll when certificate modal open
-  useEffect(() => {
-    if (selectedCert) {
-      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.overflow = 'hidden';
-      if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
-    } else {
-      document.body.style.overflow = '';
-      document.body.style.paddingRight = '';
-    }
-  }, [selectedCert]);
-
-  const certifications = [
-    {
-      id: 1,
-      title: "Introduction to Front-End Development",
-      issuer: "Meta (Coursera)",
-      date: "JAN-2025",
-  image: certFrontend,
-      description: "Meta Front-End Development Professional Certificate program",
-      credentialUrl: "#"
-    },
-    {
-      id: 2,
-      title: "Appian AI Application Challenge",
-      issuer: "IIT Madras",
-      date: "JAN-2025",
-  image: certAppian,
-      description: "Finalist certification from Shaastra 2025 hackathon",
-      credentialUrl: "#"
-    },
-    {
-      id: 3,
-      title: "Generative AI",
-      issuer: "Coursera-Deeplearning.AI",
-      date: "FEB-2025",
-  image: certGenAI,
-      description: "Comprehensive course on Generative AI and machine learning",
-      credentialUrl: "#"
-    },
-    {
-      id: 4,
-      title: "Kali Linux Tools",
-      issuer: "Udemy",
-      date: "MAY-2025",
-  image: certKali,
-      description: "Cybersecurity and penetration testing with Kali Linux",
-      credentialUrl: "#"
-    },
-    {
-      id: 5,
-      title: "ilovehackathon Web3 Blockchain",
-      issuer: "ilovehackathon",
-      date: "DEC-2024",
-  image: certIlove,
-      description: "winner certification in Web3 & Blockchain hackathon",
-      credentialUrl: "#"
-    },
-    {
-      id: 6,
-      title: "Supervised ML: Regression and Classification",
-      issuer: "Coursera-Deeplearning.AI",
-      date: "JUN-2025",
-  image: certSupervised,
-      description: "Machine learning specialization focusing on supervised learning",
-      credentialUrl: "#"
-    }
-  ];
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   return (
-    <section id="certifications" className="py-20">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="section-headline mb-4">Certifications</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Professional certifications and achievements that validate my technical expertise and continuous learning journey.
+    <section
+      id="certifications"
+      className="border-t border-white/[0.06] bg-[#111620] py-20 sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="mb-12 text-center sm:mb-14">
+          <p className="mb-3 font-mono text-xs tracking-[0.08em] text-coral sm:text-[13px]">
+            // 04. CREDENTIALS
+          </p>
+          <h2 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl">
+            Certifications
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground/85">
+            Verified coursework and hackathon recognitions across full-stack
+            engineering, AI/ML, and security.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {certifications.map((cert) => (
-            <Reveal key={cert.id} direction="up" y={16}>
-              <div
-                className="group relative cursor-pointer overflow-hidden rounded-xl bg-card"
-                onClick={() => setSelectedCert({
-                  image: cert.image,
-                  title: cert.title,
-                  issuer: cert.issuer,
-                  date: cert.date,
-                  description: cert.description,
-                })}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {certifications.map((cert, index) => (
+            <Reveal key={cert.id} direction="up" y={16} delay={index * 40}>
+              <button
+                type="button"
+                onClick={() => setSelectedIndex(index)}
+                className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a25] text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-coral/45 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
               >
-                <img
-                  src={cert.image}
-                  alt={cert.title}
-                  className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <div className="absolute bottom-0 left-0 right-0 p-3">
-                    <h3 className="text-sm font-semibold text-white leading-tight">{cert.title}</h3>
-                    <p className="mt-0.5 text-xs text-zinc-200">{cert.issuer}</p>
-                  </div>
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0e131b]">
+                  <img
+                    src={cert.image}
+                    alt={cert.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
                 </div>
 
-                <div className="absolute top-3 right-3 h-2.5 w-2.5 rounded-full bg-coral opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
-              </div>
+                {/* Always-visible caption bar (mobile & desktop) */}
+                <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/[0.06] px-4 py-3.5">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-display text-sm font-semibold text-foreground transition-colors group-hover:text-white">
+                      {cert.title}
+                    </h3>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground/80">
+                      {cert.issuer} · {cert.date}
+                    </p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex shrink-0 items-center gap-1 font-mono text-[11.5px] font-medium text-coral/90 transition-colors group-hover:text-coral"
+                  >
+                    <Maximize2 className="h-3 w-3" />
+                    <span>View</span>
+                  </span>
+                </div>
+              </button>
             </Reveal>
           ))}
         </div>
 
-        {/* Modal via portal */}
-        {selectedCert && typeof document !== 'undefined' && createPortal(
-          <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-5 sm:p-8 md:p-10 backdrop-blur-sm"
-            onClick={() => setSelectedCert(null)}
-          >
-            <div
-              className="relative w-[600px] max-w-[92vw] md:max-w-[58vw] rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 animate-in fade-in zoom-in duration-200"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="aspect-[4/3] bg-[#111]">
-                <img
-                  src={selectedCert.image}
-                  alt={selectedCert.title}
-                  className="w-full h-full object-contain select-none"
-                  draggable={false}
-                />
-              </div>
-              <div className="border-t border-white/10 bg-zinc-950/90 px-5 py-4">
-                <h3 className="text-base font-semibold text-white">{selectedCert.title}</h3>
-                <p className="mt-1 text-sm text-zinc-300">{selectedCert.issuer} • {selectedCert.date}</p>
-                <p className="mt-2 text-sm text-zinc-400">{selectedCert.description}</p>
-              </div>
-              <button
-                onClick={() => setSelectedCert(null)}
-                className="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white text-xl leading-none backdrop-blur hover:bg-black/80 transition-colors"
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-          </div>,
-          document.body
-        )}
+        <MediaLightbox
+          items={lightboxItems}
+          index={selectedIndex}
+          onClose={() => setSelectedIndex(null)}
+          onIndexChange={setSelectedIndex}
+        />
       </div>
     </section>
   );
