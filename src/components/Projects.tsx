@@ -2,7 +2,7 @@ import { ExternalLink, Github } from 'lucide-react';
 import Reveal from '@/components/ui/Reveal';
 // Bundle project images
 import imgCGPAHelper from '../../images/projects/cgpahelper.png';
-import imgAgentSync from '../../images/projects/Agentsync.png';
+import imgLinkSnip from '../../images/projects/linksnip.png';
 import imgArchitectAI from '../../images/projects/ArchitectAI.png';
 
 const Projects = () => {
@@ -26,12 +26,12 @@ const Projects = () => {
       featured: true
     },
     {
-      title: "AgentSync",
-      description: "A modern AI agent management platform that allows users to interact with various specialized AI agents for different tasks.",
-      tags: ["AI/ML", "React", "TypeScript", "API Integration"],
-  image: imgAgentSync,
-      demo: "https://v0-full-stack-ai-website.vercel.app/",
-      github: "https://github.com/rishabharaj/AgentSync",
+      title: "LinkSnip",
+      description: "A fast, serverless URL shortener featuring custom aliases, configurable link expiration (15-day default, 90-day max), instant QR codes, and automated keep-alive health checks.",
+      tags: ["FastAPI", "Supabase", "SQLAlchemy", "Python"],
+      image: imgLinkSnip,
+      demo: "https://linksnip.runs-on.dev/",
+      github: "https://github.com/rishabharaj/LinkSnip-URL-Shortener",
       featured: true
     }
   ];
