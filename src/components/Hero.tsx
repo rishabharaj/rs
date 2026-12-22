@@ -23,9 +23,7 @@ const Hero = () => {
     }
   };
 
-  const handleResumeClick = () => {
-    window.open('https://drive.google.com/file/d/17toFWORq3xJHnOL5WlJd6c8XJVd3YyDI/view?usp=drivesdk', '_blank', 'noopener,noreferrer');
-  };
+  const RESUME_URL = 'https://drive.google.com/file/d/17toFWORq3xJHnOL5WlJd6c8XJVd3YyDI/view?usp=drivesdk';
 
   return (
   <section id="home" className="flex flex-col overflow-hidden min-h-[calc(100vh-64px)] pt-4 md:pt-6">
@@ -63,12 +61,14 @@ const Hero = () => {
                 >
                   Got a project?
                 </button>
-                <button 
-                  onClick={handleResumeClick}
-                  className="btn-outline flex items-center gap-2"
+                <a
+                  href={RESUME_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline inline-flex items-center gap-2"
                 >
                   My resume <ExternalLink size={16} />
-                </button>
+                </a>
               </div>
 
               {/* Social Links */}
