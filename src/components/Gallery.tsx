@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import Reveal from '@/components/ui/Reveal';
 import MediaLightbox, {
@@ -151,6 +151,8 @@ const galleryImages: GalleryItem[] = [
 const Gallery = () => {
   const [filter, setFilter] = useState<FilterValue>('all');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const railRef = useRef<HTMLDivElement | null>(null);
 
   const filters: { value: FilterValue; label: string; count: number }[] = [
     { value: 'all', label: 'All', count: galleryImages.length },
@@ -162,7 +164,7 @@ const Gallery = () => {
     },
     {
       value: 'events',
-      label: 'Campus & Events',
+      label: 'Events',
       count: galleryImages.filter((item) => item.category === 'events').length,
     },
   ];
@@ -187,9 +189,74 @@ const Gallery = () => {
   const handleFilterChange = (next: FilterValue) => {
     setSelectedIndex(null);
     setFilter(next);
+    setActiveSlide(0);
+    if (railRef.current) {
+      railRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
   };
 
-  const renderCard = (
+  const handleRailScroll = () => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const firstCard = rail.firstElementChild as HTMLElement | null;
+    if (!firstCard) return;
+    const step = firstCard.offsetWidth + 14; // card width + gap-3.5 (14px)
+    const next = Math.round(rail.scrollLeft / step);
+    const clamped = Math.max(0, Math.min(visibleItems.length - 1, next));
+    if (clamped !== activeSlide) setActiveSlide(clamped);
+  };
+
+  const scrollToSlide = (idx: number) => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const card = rail.children[idx] as HTMLElement | undefined;
+    if (!card) return;
+    rail.scrollTo({
+      left: card.offsetLeft - rail.offsetLeft - 20,
+      behavior: 'smooth',
+    });
+    setActiveSlide(idx);
+  };
+
+  const renderCardButton = (
+    item: GalleryItem,
+    index: number,
+    aspectClass: string
+  ) => (
+    <button
+      type="button"
+      onClick={() => setSelectedIndex(index)}
+      className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a25] text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-coral/45 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+    >
+      <div className={`relative w-full overflow-hidden bg-[#0e131b] ${aspectClass}`}>
+        <img
+          src={item.src}
+          alt={item.alt}
+          loading="lazy"
+          decoding="async"
+          className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${item.objectPosition ?? 'object-center'}`}
+        />
+      </div>
+
+      {/* Always-visible caption bar (mobile & desktop) */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-3">
+        <div className="min-w-0">
+          <h3 className="truncate font-display text-sm font-semibold text-foreground transition-colors group-hover:text-white">
+            {item.title}
+          </h3>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground/80">
+            {item.event} · {item.date}
+          </p>
+        </div>
+        <Maximize2
+          aria-hidden="true"
+          className="h-3.5 w-3.5 shrink-0 text-coral/80 opacity-80 transition-all group-hover:scale-110 group-hover:text-coral group-hover:opacity-100"
+        />
+      </div>
+    </button>
+  );
+
+  const renderDesktopCard = (
     item: GalleryItem,
     index: number,
     aspectClass: string,
@@ -202,37 +269,7 @@ const Gallery = () => {
       delay={Math.min(index * 35, 210)}
       className={extraClass}
     >
-      <button
-        type="button"
-        onClick={() => setSelectedIndex(index)}
-        className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a25] text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-coral/45 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
-      >
-        <div className={`relative w-full overflow-hidden bg-[#0e131b] ${aspectClass}`}>
-          <img
-            src={item.src}
-            alt={item.alt}
-            loading="lazy"
-            decoding="async"
-            className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${item.objectPosition ?? 'object-center'}`}
-          />
-        </div>
-
-        {/* Always-visible caption bar (mobile & desktop) */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-3">
-          <div className="min-w-0">
-            <h3 className="truncate font-display text-sm font-semibold text-foreground transition-colors group-hover:text-white">
-              {item.title}
-            </h3>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground/80">
-              {item.event} · {item.date}
-            </p>
-          </div>
-          <Maximize2
-            aria-hidden="true"
-            className="h-3.5 w-3.5 shrink-0 text-coral/80 opacity-80 transition-all group-hover:scale-110 group-hover:text-coral group-hover:opacity-100"
-          />
-        </div>
-      </button>
+      {renderCardButton(item, index, aspectClass)}
     </Reveal>
   );
 
@@ -242,10 +279,10 @@ const Gallery = () => {
   return (
     <section
       id="gallery"
-      className="border-t border-white/[0.06] bg-background py-20 sm:py-24"
+      className="overflow-x-clip border-t border-white/[0.06] bg-background py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="mb-10 text-center sm:mb-12">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="mb-8 text-center sm:mb-12">
           <p className="mb-3 font-mono text-xs tracking-[0.08em] text-coral sm:text-[13px]">
             // 04. EVENTS &amp; MOMENTS
           </p>
@@ -261,7 +298,7 @@ const Gallery = () => {
           <div
             role="tablist"
             aria-label="Filter gallery"
-            className="mt-7 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/[0.09] bg-[#141a25] p-1"
+            className="mt-6 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/[0.09] bg-[#141a25] p-1 sm:mt-7"
           >
             {filters.map((option) => {
               const active = filter === option.value;
@@ -272,7 +309,7 @@ const Gallery = () => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleFilterChange(option.value)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 sm:text-[13px] ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 sm:px-4 sm:text-[13px] ${
                     active
                       ? 'bg-coral text-white shadow-[0_6px_18px_-6px_hsl(var(--coral)/0.65)]'
                       : 'text-muted-foreground hover:text-foreground'
@@ -292,43 +329,92 @@ const Gallery = () => {
           </div>
         </div>
 
-        {filter === 'all' ? (
-          <div className="space-y-5">
-            {/* Flagship row: 2 wide hackathon victory cards */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {featuredItems.map((item, idx) =>
-                renderCard(item, idx, 'aspect-[16/10]')
-              )}
-            </div>
-
-            {/* Balanced 4×2 grid for the remaining 8 moments */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {restItems.map((item, idx) =>
-                renderCard(item, idx + 2, 'aspect-[4/3]')
-              )}
-            </div>
+        {/* Mobile: Horizontal Snap Carousel */}
+        <Reveal direction="up" y={16} className="sm:hidden">
+          <div className="mb-3 flex items-center justify-between font-mono text-[11px] text-muted-foreground/80">
+            <span className="tabular-nums">
+              {activeSlide + 1} / {visibleItems.length}
+            </span>
+            <span>Swipe →</span>
           </div>
-        ) : (
-          /* Filtered 5-item views: 2 equal flagship cards + 3 equal cards below (zero blank space) */
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {featuredItems.map((item, idx) =>
-                renderCard(item, idx, 'aspect-[16/10]')
-              )}
-            </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {restItems.map((item, idx) =>
-                renderCard(
-                  item,
-                  idx + 2,
-                  idx === 2 ? 'aspect-[16/10] lg:aspect-[4/3]' : 'aspect-[4/3]',
-                  idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
-                )
-              )}
-            </div>
+          <div
+            ref={railRef}
+            onScroll={handleRailScroll}
+            className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-pl-5 px-5 pb-1"
+          >
+            {visibleItems.map((item, idx) => (
+              <div
+                key={`${filter}-${item.id}`}
+                className="w-[82vw] max-w-[300px] shrink-0 snap-start"
+              >
+                {renderCardButton(item, idx, 'aspect-[16/10]')}
+              </div>
+            ))}
           </div>
-        )}
+
+          {/* Interactive dot indicator */}
+          <div
+            className="mt-4 flex items-center justify-center gap-1.5"
+            aria-label="Gallery slides"
+          >
+            {visibleItems.map((item, idx) => (
+              <button
+                key={`${filter}-dot-${item.id}`}
+                type="button"
+                aria-label={`Show moment ${idx + 1}: ${item.title}`}
+                aria-current={idx === activeSlide ? 'true' : undefined}
+                onClick={() => scrollToSlide(idx)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === activeSlide
+                    ? 'w-5 bg-coral'
+                    : 'w-1.5 bg-white/20 hover:bg-white/35'
+                }`}
+              />
+            ))}
+          </div>
+        </Reveal>
+
+        {/* Tablet & Desktop: Balanced Grids (unchanged) */}
+        <div className="hidden sm:block">
+          {filter === 'all' ? (
+            <div className="space-y-5">
+              {/* Flagship row: 2 wide hackathon victory cards */}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {featuredItems.map((item, idx) =>
+                  renderDesktopCard(item, idx, 'aspect-[16/10]')
+                )}
+              </div>
+
+              {/* Balanced 4×2 grid for the remaining 8 moments */}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {restItems.map((item, idx) =>
+                  renderDesktopCard(item, idx + 2, 'aspect-[4/3]')
+                )}
+              </div>
+            </div>
+          ) : (
+            /* Filtered 5-item views: 2 equal flagship cards + 3 equal cards below */
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {featuredItems.map((item, idx) =>
+                  renderDesktopCard(item, idx, 'aspect-[16/10]')
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {restItems.map((item, idx) =>
+                  renderDesktopCard(
+                    item,
+                    idx + 2,
+                    idx === 2 ? 'aspect-[16/10] lg:aspect-[4/3]' : 'aspect-[4/3]',
+                    idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
+                  )
+                )}
+              </div>
+            </div>
+          )}
+        </div>
 
         <MediaLightbox
           items={lightboxItems}

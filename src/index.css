@@ -2,6 +2,13 @@
   .bg-gradient-radial {
     background-image: radial-gradient(circle, hsl(var(--coral) / 0.6) 60%, transparent 100%);
   }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
   /* Animated neon gradient for scroll progress */
   @keyframes progress-move {
     0% { background-position: 0% 0; }
