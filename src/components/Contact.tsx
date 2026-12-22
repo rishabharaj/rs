@@ -214,11 +214,11 @@ const Contact = () => {
         className="pointer-events-none absolute -right-24 top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,hsl(var(--coral)/0.08)_0%,transparent_65%)]"
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.06fr] lg:gap-20">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:gap-20">
           {/* Left Content */}
-          <Reveal direction="left" x={24}>
-            <div className="space-y-8">
+          <Reveal direction="left" x={24} className="w-full min-w-0">
+            <div className="w-full min-w-0 space-y-8">
               <div className="space-y-4">
                 <p className="font-mono text-xs tracking-[0.08em] text-coral sm:text-[13px]">
                   // 05. CONTACT
@@ -235,11 +235,11 @@ const Contact = () => {
               </div>
 
               {/* Contact Info Cards */}
-              <div className="max-w-md space-y-3.5">
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#151c28] px-4 py-3.5 transition-colors hover:border-white/[0.14]">
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-coral/25 bg-coral/10 text-coral">
-                      <Mail className="h-[18px] w-[18px]" />
+              <div className="w-full space-y-3.5 lg:max-w-md">
+                <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-white/[0.07] bg-[#151c28] px-3.5 py-3 transition-colors hover:border-white/[0.14] sm:gap-3 sm:px-4 sm:py-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-coral/25 bg-coral/10 text-coral sm:h-10 sm:w-10">
+                      <Mail className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground/70">
@@ -247,7 +247,7 @@ const Contact = () => {
                       </p>
                       <a
                         href={`mailto:${EMAIL_ADDRESS}`}
-                        className="block truncate text-[13.5px] font-medium text-foreground transition-colors hover:text-coral sm:text-[14.5px]"
+                        className="block truncate text-[12.5px] font-medium text-foreground transition-colors hover:text-coral sm:text-[14.5px]"
                       >
                         {EMAIL_ADDRESS}
                       </a>
@@ -259,7 +259,7 @@ const Contact = () => {
                     aria-label={
                       copied ? 'Email copied to clipboard' : 'Copy email address'
                     }
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11.5px] font-medium transition-all duration-200 ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1.5 font-mono text-[11px] font-medium transition-all duration-200 sm:gap-1.5 sm:px-2.5 sm:text-[11.5px] ${
                       copied
                         ? 'border-emerald-400/35 bg-emerald-400/10 text-emerald-300'
                         : 'border-white/[0.12] bg-white/[0.04] text-foreground/75 hover:border-coral/40 hover:bg-coral/10 hover:text-coral'
@@ -279,21 +279,22 @@ const Contact = () => {
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#151c28] px-4 py-3.5 transition-colors hover:border-white/[0.14]">
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-coral/25 bg-coral/10 text-coral">
-                      <MapPin className="h-[18px] w-[18px]" />
+                <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-white/[0.07] bg-[#151c28] px-3.5 py-3 transition-colors hover:border-white/[0.14] sm:gap-3 sm:px-4 sm:py-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-coral/25 bg-coral/10 text-coral sm:h-10 sm:w-10">
+                      <MapPin className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground/70">
                         Location
                       </p>
-                      <p className="truncate text-[13.5px] font-medium text-foreground sm:text-[14.5px]">
-                        Indore, India · IST (UTC+5:30)
+                      <p className="truncate text-[12.5px] font-medium text-foreground sm:text-[14.5px]">
+                        Indore, India · IST
+                        <span className="hidden sm:inline"> (UTC+5:30)</span>
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-lg border border-white/[0.12] bg-white/[0.04] px-2.5 py-1.5 font-mono text-[11.5px] text-foreground/75">
+                  <span className="shrink-0 rounded-lg border border-white/[0.12] bg-white/[0.04] px-2 py-1.5 font-mono text-[11px] text-foreground/75 sm:px-2.5 sm:text-[11.5px]">
                     Remote OK
                   </span>
                 </div>
@@ -318,8 +319,8 @@ const Contact = () => {
           </Reveal>
 
           {/* Right Content - Contact Form Card */}
-          <Reveal direction="right" x={24}>
-            <div className="rounded-[20px] border border-white/[0.08] bg-[#141a25] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-9">
+          <Reveal direction="right" x={24} className="w-full min-w-0">
+            <div className="w-full min-w-0 rounded-[20px] border border-white/[0.08] bg-[#141a25] p-5 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-9">
               {submittedName ? (
                 <div
                   role="status"
