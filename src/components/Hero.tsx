@@ -24,7 +24,7 @@ const Hero = () => {
   };
 
   const handleResumeClick = () => {
-    window.open('https://drive.google.com/file/d/1QGXth64xMSEPkIQ4tc9a0wd3QZNB2k7V/view?usp=sharing', '_blank');
+    window.open('https://drive.google.com/file/d/17toFWORq3xJHnOL5WlJd6c8XJVd3YyDI/view?usp=drivesdk', '_blank', 'noopener,noreferrer');
   };
 
   return (
