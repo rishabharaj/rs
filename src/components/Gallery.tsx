@@ -29,7 +29,6 @@ type GalleryItem = {
   date: string;
   description: string;
   category: GalleryCategory;
-  featured?: boolean;
   objectPosition?: string;
 };
 
@@ -43,7 +42,6 @@ const galleryImages: GalleryItem[] = [
     date: 'Dec 2025',
     description: 'Grand Finale winner at MRIIS, Faridabad.',
     category: 'hackathons',
-    featured: true,
     objectPosition: 'object-center',
   },
   {
@@ -55,7 +53,6 @@ const galleryImages: GalleryItem[] = [
     date: 'Aug 2025',
     description: 'First place winner at Devcraft hackathon, IIT Indore.',
     category: 'hackathons',
-    featured: true,
     objectPosition: 'object-center',
   },
   {
@@ -200,7 +197,7 @@ const Gallery = () => {
     if (!rail) return;
     const firstCard = rail.firstElementChild as HTMLElement | null;
     if (!firstCard) return;
-    const step = firstCard.offsetWidth + 14; // card width + gap-3.5 (14px)
+    const step = firstCard.offsetWidth + 14;
     const next = Math.round(rail.scrollLeft / step);
     const clamped = Math.max(0, Math.min(visibleItems.length - 1, next));
     if (clamped !== activeSlide) setActiveSlide(clamped);
@@ -218,17 +215,13 @@ const Gallery = () => {
     setActiveSlide(idx);
   };
 
-  const renderCardButton = (
-    item: GalleryItem,
-    index: number,
-    aspectClass: string
-  ) => (
+  const renderMobileCard = (item: GalleryItem, index: number) => (
     <button
       type="button"
       onClick={() => setSelectedIndex(index)}
-      className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a25] text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-coral/45 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+      className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a25] text-left transition-all duration-300 hover:border-coral/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
     >
-      <div className={`relative w-full overflow-hidden bg-[#0e131b] ${aspectClass}`}>
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0e131b]">
         <img
           src={item.src}
           alt={item.alt}
@@ -237,11 +230,9 @@ const Gallery = () => {
           className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${item.objectPosition ?? 'object-center'}`}
         />
       </div>
-
-      {/* Always-visible caption bar (mobile & desktop) */}
       <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-3">
         <div className="min-w-0">
-          <h3 className="truncate font-display text-sm font-semibold text-foreground transition-colors group-hover:text-white">
+          <h3 className="truncate font-display text-sm font-semibold text-foreground">
             {item.title}
           </h3>
           <p className="mt-0.5 truncate text-xs text-muted-foreground/80">
@@ -250,55 +241,42 @@ const Gallery = () => {
         </div>
         <Maximize2
           aria-hidden="true"
-          className="h-3.5 w-3.5 shrink-0 text-coral/80 opacity-80 transition-all group-hover:scale-110 group-hover:text-coral group-hover:opacity-100"
+          className="h-3.5 w-3.5 shrink-0 text-coral/80"
         />
       </div>
     </button>
   );
 
-  const renderDesktopCard = (
-    item: GalleryItem,
-    index: number,
-    aspectClass: string,
-    extraClass = ''
-  ) => (
-    <Reveal
-      key={`${filter}-${item.id}`}
-      direction="up"
-      y={16}
-      delay={Math.min(index * 35, 210)}
-      className={extraClass}
-    >
-      {renderCardButton(item, index, aspectClass)}
-    </Reveal>
-  );
-
-  const featuredItems = visibleItems.slice(0, 2);
-  const restItems = visibleItems.slice(2);
+  // Desktop 5-photo Bento mosaic slice + remaining count
+  const bentoItems = visibleItems.slice(0, 5);
+  const remainingCount = Math.max(0, visibleItems.length - 5);
 
   return (
     <section
       id="gallery"
-      className="overflow-x-clip border-t border-white/[0.06] bg-background py-16 sm:py-24"
+      className="overflow-x-clip border-t border-white/[0.06] bg-background py-16 sm:py-16 lg:py-[72px]"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="mb-8 text-center sm:mb-12">
-          <p className="mb-3 font-mono text-xs tracking-[0.08em] text-coral sm:text-[13px]">
-            // 04. EVENTS &amp; MOMENTS
-          </p>
-          <h2 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl">
-            Event Gallery
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground/85">
-            Hackathons, national finales, workshops, and campus moments along
-            the journey.
-          </p>
+        {/* Header: centered on mobile, compact single-row with filter pills on desktop */}
+        <div className="mb-8 text-center sm:mb-7 sm:flex sm:items-end sm:justify-between sm:gap-6 sm:text-left">
+          <div>
+            <p className="mb-2 font-mono text-xs tracking-[0.08em] text-coral sm:text-[12.5px]">
+              // 04. EVENTS &amp; MOMENTS
+            </p>
+            <h2 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-white sm:text-[38px]">
+              Event Gallery
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-[14.5px] leading-relaxed text-muted-foreground/85 sm:mx-0">
+              {visibleItems.length} moments · click any tile to browse in the
+              lightbox.
+            </p>
+          </div>
 
           {/* Segmented filter bar */}
           <div
             role="tablist"
             aria-label="Filter gallery"
-            className="mt-6 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/[0.09] bg-[#141a25] p-1 sm:mt-7"
+            className="mt-6 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/[0.09] bg-[#141a25] p-1 sm:mt-0 sm:shrink-0"
           >
             {filters.map((option) => {
               const active = filter === option.value;
@@ -329,7 +307,7 @@ const Gallery = () => {
           </div>
         </div>
 
-        {/* Mobile: Horizontal Snap Carousel */}
+        {/* Mobile: Horizontal Snap Carousel (unchanged) */}
         <Reveal direction="up" y={16} className="sm:hidden">
           <div className="mb-3 flex items-center justify-between font-mono text-[11px] text-muted-foreground/80">
             <span className="tabular-nums">
@@ -348,12 +326,11 @@ const Gallery = () => {
                 key={`${filter}-${item.id}`}
                 className="w-[82vw] max-w-[300px] shrink-0 snap-start"
               >
-                {renderCardButton(item, idx, 'aspect-[16/10]')}
+                {renderMobileCard(item, idx)}
               </div>
             ))}
           </div>
 
-          {/* Interactive dot indicator */}
           <div
             className="mt-4 flex items-center justify-center gap-1.5"
             aria-label="Gallery slides"
@@ -375,46 +352,83 @@ const Gallery = () => {
           </div>
         </Reveal>
 
-        {/* Tablet & Desktop: Balanced Grids (unchanged) */}
-        <div className="hidden sm:block">
-          {filter === 'all' ? (
-            <div className="space-y-5">
-              {/* Flagship row: 2 wide hackathon victory cards */}
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {featuredItems.map((item, idx) =>
-                  renderDesktopCard(item, idx, 'aspect-[16/10]')
-                )}
-              </div>
+        {/* Tablet & Desktop: PC Option 4 — 5-Photo Editorial Bento Mosaic */}
+        <Reveal direction="up" y={16} className="hidden sm:block">
+          <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-[190px_190px]">
+            {bentoItems.map((item, idx) => {
+              const isHero = idx === 0;
+              const isMoreTile = idx === 4 && remainingCount > 0;
 
-              {/* Balanced 4×2 grid for the remaining 8 moments */}
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {restItems.map((item, idx) =>
-                  renderDesktopCard(item, idx + 2, 'aspect-[4/3]')
-                )}
-              </div>
-            </div>
-          ) : (
-            /* Filtered 5-item views: 2 equal flagship cards + 3 equal cards below */
-            <div className="space-y-5">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {featuredItems.map((item, idx) =>
-                  renderDesktopCard(item, idx, 'aspect-[16/10]')
-                )}
-              </div>
+              return (
+                <button
+                  key={`${filter}-bento-${item.id}`}
+                  type="button"
+                  onClick={() => setSelectedIndex(idx)}
+                  aria-label={
+                    isMoreTile
+                      ? `Browse remaining ${remainingCount + 1} gallery photos`
+                      : `View ${item.title}`
+                  }
+                  className={`group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141a25] text-left transition-all duration-300 hover:border-coral/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+                    isHero
+                      ? 'col-span-2 aspect-[16/9] lg:col-span-1 lg:row-span-2 lg:aspect-auto lg:h-full'
+                      : 'aspect-[4/3] lg:aspect-auto lg:h-full'
+                  }`}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04] ${
+                      item.objectPosition ?? 'object-center'
+                    } ${isMoreTile ? 'brightness-[0.36] group-hover:brightness-[0.44]' : ''}`}
+                  />
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {restItems.map((item, idx) =>
-                  renderDesktopCard(
-                    item,
-                    idx + 2,
-                    idx === 2 ? 'aspect-[16/10] lg:aspect-[4/3]' : 'aspect-[4/3]',
-                    idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
-                  )
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+                  {isMoreTile ? (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                      <span className="font-display text-3xl font-extrabold tracking-tight text-white">
+                        +{remainingCount} more
+                      </span>
+                      <span className="mt-1 rounded-full border border-white/20 bg-black/40 px-3 py-1 font-mono text-[11px] text-white/90 backdrop-blur-sm transition-colors group-hover:border-coral/50 group-hover:text-coral">
+                        Browse all {visibleItems.length}
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5 lg:p-4">
+                        <div className="min-w-0">
+                          <h3
+                            className={`truncate font-display font-bold text-white ${
+                              isHero ? 'text-base lg:text-lg' : 'text-[13px]'
+                            }`}
+                          >
+                            {item.title}
+                          </h3>
+                          <p
+                            className={`mt-0.5 truncate text-white/75 ${
+                              isHero ? 'text-xs' : 'text-[11px]'
+                            }`}
+                          >
+                            {item.event} · {item.date}
+                          </p>
+                        </div>
+                        <Maximize2
+                          aria-hidden="true"
+                          className="mb-0.5 h-3.5 w-3.5 shrink-0 text-white/75 transition-all group-hover:scale-110 group-hover:text-coral"
+                        />
+                      </div>
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </Reveal>
 
         <MediaLightbox
           items={lightboxItems}
